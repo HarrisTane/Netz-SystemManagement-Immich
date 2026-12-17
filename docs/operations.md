@@ -63,3 +63,23 @@ Funktionstests, Uploads und Neustarttests weiterhin aus.
 - Wir müssen bestätigen, ob der separate PostgreSQL-Container
   die Anforderung an eine externe Datenbank erfüllt.
 - Wir benötigen ein Backup-Ziel außerhalb unserer VM.
+
+### Prüfung der Medienverzeichnisrechte
+
+Wir haben das Medienverzeichnis `/srv/immich/library`
+auf unserem lokalen ext4-Dateisystem überprüft.
+
+Das Verzeichnis gehört `root:root` und besitzt die Rechte `755`.
+
+Mit einem temporären Container auf Basis des Immich-Images
+`v3.4.3` haben wir den Schreibzugriff getestet.
+
+Der Testcontainer lief mit UID 0 (root).
+Das Erstellen und anschließende Entfernen einer Testdatei
+war erfolgreich.
+
+Nach dem Test waren keine Container mehr vorhanden.
+
+Der Test bestätigt den Schreibzugriff als root, jedoch
+keinen Betrieb mit eingeschränkten Benutzerrechten.
+Eine weitere Rechteprüfung erfolgt bei der Inbetriebnahme.
