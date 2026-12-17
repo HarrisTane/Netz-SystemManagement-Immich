@@ -83,3 +83,23 @@ Nach dem Test waren keine Container mehr vorhanden.
 Der Test bestätigt den Schreibzugriff als root, jedoch
 keinen Betrieb mit eingeschränkten Benutzerrechten.
 Eine weitere Rechteprüfung erfolgt bei der Inbetriebnahme.
+
+### Healthchecks und Startabhängigkeiten
+
+Wir verwenden die vorhandenen Healthchecks unserer Dienste:
+
+- Immich Server: `immich-healthcheck` aus dem Container-Image.
+- PostgreSQL: `/usr/local/bin/healthcheck.sh` aus dem Container-Image.
+- Valkey: `redis-cli ping` mit Prüfung auf `PONG`.
+
+Die Healthcheck-Definitionen haben wir anhand der
+Container-Images und der Compose-Konfiguration überprüft.
+
+In unserer Compose-Datei verwenden wir für PostgreSQL und
+Valkey `depends_on` mit `condition: service_healthy`.
+Dadurch wartet Compose beim Start von Immich auf die
+Bereitschaft der beiden Dienste.
+
+Die Konfiguration wurde erfolgreich validiert.
+Die tatsächlichen Healthcheck-Ergebnisse im laufenden
+Betrieb müssen wir nach der Inbetriebnahme noch prüfen.
