@@ -14,3 +14,52 @@ Speicherorte, Mediensicherung, PostgreSQL-Dump, OIDC-/Proxy-Konfiguration, Aufbe
 
 ## Prüfprotokoll
 Pro Phase Datum, Owner, Reviewer, Test, Ergebnis und GitHub-PR-Link eintragen.
+
+## Phase 02 – Vorbereitung von Immich und PostgreSQL
+
+### Unsere Serverumgebung
+
+Wir verwenden die Hochschul-VM `netsysman6` mit Ubuntu 26.04.1 LTS,
+4 vCPU, Docker 29.10.1 und Docker Compose v5.8.1.
+
+Bei der Infrastrukturprüfung standen uns 3,3 GiB RAM und
+38 GiB freier Speicherplatz zur Verfügung. Nach dem Download
+der Container-Images waren noch etwa 35 GiB frei.
+
+Eine Erweiterung des Arbeitsspeichers haben wir bei angefragt.
+
+### Unsere Containerarchitektur
+
+Wir haben folgende Dienste vorbereitet:
+
+| Dienst | Konfiguration |
+| --- | --- |
+| Immich Server | v3.4.3, lokal auf 127.0.0.1:2283 |
+| PostgreSQL | Immich-PostgreSQL-Image mit VectorChord |
+| Valkey | Version 9 |
+
+Unsere aktive Konfiguration liegt unter `/opt/immich`.
+Die versionierten Konfigurationsdateien verwalten wir unter `config/`.
+
+Wir speichern Medien unter `/srv/immich/library` und planen
+für PostgreSQL das persistente Docker-Volume `immich_postgres_data`.
+
+Unsere echte `.env` mit dem Datenbankpasswort liegt ausschließlich
+unter `/opt/immich` und wird nicht in Git gespeichert.
+
+### Bisherige Prüfungen
+
+Wir haben Docker und Docker Compose erfolgreich geprüft.
+Unsere Compose-Konfiguration wurde ohne Fehler validiert.
+Die Images für Immich, PostgreSQL und Valkey wurden heruntergeladen.
+
+Die Container wurden noch nicht gestartet. Deshalb stehen
+Funktionstests, Uploads und Neustarttests weiterhin aus.
+
+### Offene Voraussetzungen
+
+- Wir warten auf die Rückmeldung zur RAM-Erweiterung.
+- Wir müssen das HTTPS-Zugriffsmodell mit Moritz klären.
+- Wir müssen bestätigen, ob der separate PostgreSQL-Container
+  die Anforderung an eine externe Datenbank erfüllt.
+- Wir benötigen ein Backup-Ziel außerhalb unserer VM.
