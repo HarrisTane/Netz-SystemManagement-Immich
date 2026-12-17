@@ -1,38 +1,176 @@
-# Netz- & Systemmanagement – Immich (WiSe 2026/27)
 
-**Status:** Phase 1 – Repo, Machbarkeit und Architektur. Noch keine Installation.
+# Immich – Netz- & Systemmanagement
 
-**Ziel:** Immich auf der bereitgestellten Hochschul-VM mit Domain/HTTPS und Reverse Proxy, Authentication Provider, Fail2Ban, Monitoring, Observability, externer PostgreSQL-Datenbank sowie automatisiertem, externem Backup und dokumentiertem Restore betreiben.
+**Self-hosted Foto- und Videoverwaltung auf einer Linux-VM**
 
-## Voraussetzungen / Risikopunkte
-- VM `netsysman6`: Ubuntu 26.04.1 LTS, x86_64, 4 vCPU, **3,3 GiB RAM**, 3,8 GiB Swap, 100-GiB-Disk (Root-LV ~49 GiB), 38 GiB frei. RAM liegt unter offiziellem Immich-Minimum (6 GB); eine Erweiterung oder belastbare Low-Memory-Entscheidung ist vor Deployment erforderlich.
-- `harris` ist in `sudo`, `sudo -n` konnte ohne Passwort nicht ausführen; Docker/Compose bisher nicht installiert.
-- Offene Entscheidungen: Hochschul-DNS, Ports 80/443, SSH-Key-Zugang, sudo-Test, LVM-Freiraum, externes Backup-Ziel, Teammitglieder und Zustimmung des Dozenten zur Dienstwahl.
+Im Rahmen des Moduls *Netz- & Systemmanagement* an der Hochschule Fulda (WiSe 2026/27) setzen wir eine selbst gehostete Immich-Instanz um.
 
-## Sieben Phasen
-| Phase | Hauptverantwortung | Review | Fertig, wenn ... |
-|---|---|---|---|
-| 1. Repo & Machbarkeit | A | B | GitHub main geschützt; beide Kollaboratoren; VM-Ressourcen, Rechte, DNS/Ports, Backup-Ziel und Architektur dokumentiert |
-| 2. Host & Immich | B | A | Docker Compose, Immich (ohne ML), separate PostgreSQL-Instanz mit kompatibler Vector-Erweiterung, Valkey; Upload/Neustart/Download nachgewiesen |
-| 3. Domain & HTTPS | A | B | Domain, Caddy, gültige TLS-Kette, externe HTTPS-Probe; nur notwendige Ports exponiert |
-| 4. Auth & Hardening | B | A | Externer OIDC-Provider in Immich, mobile Anmeldung, sichere SSH-/Firewall-Regeln und kontrollierter Fail2Ban-Ban-Test |
-| 5. Monitoring & Observability | A | B | Externer HTTPS-Check, Host-/Service-Metriken, zentral abrufbare Logs und nachvollziehbare Störungsdiagnose |
-| 6. Backup & Restore | B | A | automatische DB-/Datei-/Config-Sicherung auf getrenntes Ziel, Aufbewahrung, Backup-Fehlererkennung, dokumentierter Test-Restore |
-| 7. Abnahme & Abgabe | A+B (getrennte Arbeitspakete) | gegenseitig | Abnahmeprotokoll, PDF 5–10 Seiten, `config/`, KI-Nutzung separat, ZIP, gleiche Präsentationsanteile, Fragerunde |
+Unser Ziel ist es, Immich auf der bereitgestellten Hochschul-VM zu installieren und sicher zu betreiben. Dabei kümmern wir uns nicht nur um die Anwendung selbst, sondern auch um die Netzwerkanbindung, Authentifizierung, Systemabsicherung, Überwachung und Datensicherung.
 
-**Prozess:** Issue → `feat/pXX-kurzthema` → PR → Review durch andere Person → erfolgreiche Checks → Squash-Merge nach `main`. Keine direkten Pushes zu `main`.
+Wir dokumentieren unsere Konfigurationen, technischen Entscheidungen und Testergebnisse während der Umsetzung, sodass wir den Dienst später nachvollziehbar warten und wiederherstellen können.
 
-**Wichtig:** Vor Inbetriebnahme die *release-kompatiblen* Konfigurationen aus der offiziellen Immich-Dokumentation übernehmen und pinnen; nicht blind `latest` nutzen. Zugangsdaten/echte Fotos nie committen.
+**Projektteam:** Harris und Hassan  
+**Aktueller Stand:** Phase 01 – Repository und Zusammenarbeit
 
-## Dokumentation
-- `docs/requirements.md`: Professor-Kriterien und Nachweisplan.
-- `docs/operations.md`: im Projektverlauf zu ergänzende Inbetriebnahme, Wartung, Backup/Restore und Tests; daraus finale PDF generieren.
-- `ai-usage.md`: KI-Werkzeuge/Modelle, Harness und Einsatzzwecke transparent dokumentieren.
+## 1. Projektziele
 
-## Nützliche Befehle (nach Installation)
-- `docker compose -f config/compose.yaml config` – Konfiguration validieren.
-- `docker compose -f config/compose.yaml ps` – Dienststatus prüfen.
-- `docker stats --no-stream` – Speicherverbrauch kontrollieren.
+Mit unserem Projekt wollen wir folgende Anforderungen umsetzen:
 
-## Aktueller Stand
-Dieses Starter-Paket ist **nur ein Projektgerüst**. Die Hosting-Konfiguration wird in Phase 2 über einen Pull Request erstellt, sobald die technische Freigabe vorliegt.
+- **Immich:** Wir betreiben eine eigene Foto- und Videoverwaltung.
+- **Datenbank:** Wir verwenden PostgreSQL als separaten Datenbankdienst.
+- **Netzwerk:** Wir machen Immich über eine Domain und einen HTTPS-Reverse-Proxy erreichbar.
+- **Authentifizierung:** Wir binden einen externen Authentication Provider an.
+- **Sicherheit:** Wir sichern unsere VM und den Dienst unter anderem mit Fail2Ban ab.
+- **Monitoring:** Wir überwachen die Erreichbarkeit und Ressourcen unserer Dienste.
+- **Observability:** Wir erfassen Logs und Metriken, um Fehler untersuchen zu können.
+- **Backup:** Wir automatisieren unsere Datensicherung und testen die Wiederherstellung.
+
+Die verbindlichen Anforderungen und unsere geplanten Nachweise halten wir in [requirements.md](docs/requirements.md) fest.
+
+## 2. Technologieübersicht
+
+Für unsere Umsetzung planen wir folgende Technologien:
+
+| Bereich | Technologie | Status |
+| --- | --- | --- |
+| Betriebssystem | Ubuntu 26.04.1 LTS | Vorhanden |
+| Containerisierung | Docker und Docker Compose | Offen |
+| Anwendung | Immich | Offen |
+| Datenbank | PostgreSQL | Offen |
+| Cache | Valkey | Offen |
+| Reverse Proxy | Caddy | Geplant |
+| Authentication Provider | Authelia (OIDC) | Geplant |
+| Hardening | Fail2Ban und Firewall | Offen |
+| Monitoring | Prometheus und Host-Metriken | Geplant |
+| Observability | Grafana und Loki | Geplant |
+| Backup | Automatisierte Sicherung und Restore | Offen |
+
+Die endgültige Konfiguration unserer Begleitdienste legen wir unter Berücksichtigung der verfügbaren VM-Ressourcen fest.
+
+## 3. Implementierungsphasen
+
+Wir teilen unsere Umsetzung in sieben Phasen auf. Jede Phase bearbeiten wir über einen eigenen Feature-Branch und schließen sie erst nach erfolgreicher Prüfung und Integration in `main` ab.
+
+| Phase | Schwerpunkt | Status |
+| --- | --- | --- |
+| 01 | Repository und Zusammenarbeit | In Bearbeitung |
+| 02 | Immich und PostgreSQL | Geplant |
+| 03 | Domain, Reverse Proxy und HTTPS | Geplant |
+| 04 | Authentifizierung und Hardening | Geplant |
+| 05 | Monitoring und Observability | Geplant |
+| 06 | Backup und Wiederherstellung | Geplant |
+| 07 | Gesamtabnahme und Dokumentation | Geplant |
+
+### Phase 01 – Repository und Zusammenarbeit
+
+- Wir richten unser GitHub-Repository mit einem geschützten `main`-Branch ein.
+- Wir legen unsere Repository-Struktur und Branch-Konventionen fest.
+- Wir dokumentieren unsere Aufgabenverteilung und den Review-Prozess.
+- **Abschluss:** Unsere Projektstruktur und Zusammenarbeit sind dokumentiert, geprüft und über einen Pull Request in `main` integriert.
+
+### Phase 02 – Immich und PostgreSQL
+
+- Wir installieren Docker und Docker Compose auf unserer Hochschul-VM.
+- Wir konfigurieren Immich, PostgreSQL und Valkey.
+- Wir richten die persistente Speicherung unserer Daten ein.
+- **Abschluss:** Wir können Fotos hochladen, anzeigen und herunterladen. Unsere Daten bleiben nach einem Neustart erhalten.
+
+### Phase 03 – Domain, Reverse Proxy und HTTPS
+
+- Wir richten unsere Domain und die DNS-Auflösung ein.
+- Wir konfigurieren Caddy als Reverse Proxy.
+- Wir sichern den Zugriff mit HTTPS ab und prüfen das TLS-Zertifikat.
+- **Abschluss:** Wir erreichen Immich über unsere Domain mit einer gültigen HTTPS-Verbindung.
+
+### Phase 04 – Authentifizierung und Hardening
+
+- Wir binden einen externen Authentication Provider an Immich an.
+- Wir sichern unsere SSH-Zugänge, Firewall und Zugriffsrechte ab.
+- Wir richten Fail2Ban ein und überprüfen dessen Funktion.
+- **Abschluss:** Unsere Anmeldung funktioniert über den Authentication Provider und wir haben die Schutzmaßnahmen erfolgreich getestet.
+
+### Phase 05 – Monitoring und Observability
+
+- Wir überwachen die Verfügbarkeit von Immich und unseren Begleitdiensten.
+- Wir erfassen relevante Systemmetriken und Logs.
+- Wir untersuchen einen kontrolliert ausgelösten Dienstausfall.
+- **Abschluss:** Wir erkennen Ausfälle und können deren Ursachen anhand unserer Monitoring- und Observability-Daten nachvollziehen.
+
+### Phase 06 – Backup und Wiederherstellung
+
+- Wir sichern unsere PostgreSQL-Datenbank, Mediendateien und Konfigurationen.
+- Wir automatisieren die Backups und legen Aufbewahrungsregeln fest.
+- Wir testen die Wiederherstellung unserer Daten in einer separaten Testumgebung.
+- **Abschluss:** Wir haben eine erfolgreiche Wiederherstellung durchgeführt und dokumentiert.
+
+### Phase 07 – Gesamtabnahme und Dokumentation
+
+- Wir prüfen sämtliche Anforderungen der Lehrveranstaltung anhand unserer Testergebnisse.
+- Wir vervollständigen unsere Betriebsanleitung, Konfigurationen und KI-Nutzungsdokumentation.
+- Wir bereiten gemeinsam unsere Projektpräsentation und die anschließende Fragerunde vor.
+- **Abschluss:** Wir haben alle Anforderungen nachgewiesen und unsere Projektabgabe vollständig vorbereitet.
+
+## 4. Unsere Serverumgebung
+
+Für unser Projekt verwenden wir die von der Hochschule bereitgestellte Linux-VM `netsysman6`.
+
+Unsere bisherigen Prüfungen haben folgende Systeminformationen ergeben:
+
+| Ressource | Aktueller Stand |
+| --- | --- |
+| Betriebssystem | Ubuntu 26.04.1 LTS |
+| Architektur | x86_64 |
+| CPU | 4 vCPU |
+| RAM | 3,3 GiB |
+| Swap | 3,8 GiB |
+| Virtuelle Festplatte | 100 GiB |
+| Root-Dateisystem | ca. 48 GiB |
+| Freier Speicher | ca. 38 GiB |
+| Docker | Noch nicht installiert |
+
+Der verfügbare Arbeitsspeicher liegt unter der offiziellen Mindestanforderung von Immich. Bevor wir mit der Installation beginnen, müssen wir daher klären, ob wir die VM erweitern können oder eine ressourcenreduzierte Konfiguration benötigen.
+
+## 5. Repository-Struktur
+
+Wir halten unsere Repository-Struktur möglichst übersichtlich und erweitern sie nur, wenn wir zusätzliche Dateien tatsächlich benötigen.
+
+```text
+Netz-SystemManagement-Immich/
+├── .github/       # GitHub Actions und Zusammenarbeit
+├── config/        # Konfigurationen unserer Dienste
+├── docs/          # Projekt- und Betriebsdokumentation
+├── .gitignore
+├── README.md
+└── ai-usage.md
+```
+
+Alle von uns erstellten Konfigurationsdateien legen wir für die Projektabgabe unter `config/` ab.
+
+## 6. Unsere Zusammenarbeit
+
+Wir setzen das Projekt gemeinsam als Zweierteam um.
+
+Für jede Phase legen wir fest, wer die Umsetzung koordiniert, welche Aufgaben wir übernehmen und wer den Pull Request prüft.
+
+Wir verwenden dafür folgenden GitHub-Workflow:
+
+1. Wir erstellen ein Issue mit den Aufgaben und Abnahmekriterien.
+2. Wir arbeiten in einem Feature-Branch nach dem Muster `feat/phase-NR-aktueller-phasenname`.
+3. Wir dokumentieren unsere Änderungen und die durchgeführten Tests.
+4. Wir erstellen einen Pull Request und lassen die Änderungen durch das jeweils andere Teammitglied prüfen.
+5. Nach erfolgreicher Prüfung übernehmen wir die Änderungen in `main`.
+
+Unsere genaue Aufgabenverteilung dokumentieren wir in [team.md](docs/team.md).
+
+## 7. Unsere Dokumentation
+
+Wir pflegen unsere technische Dokumentation während der gesamten Implementierung.
+
+| Dokument | Inhalt |
+| --- | --- |
+| [Anforderungen](docs/requirements.md) | Vorgaben der Lehrveranstaltung und Abnahmekriterien |
+| [Betriebsdokumentation](docs/operations.md) | Installation, Betrieb, Wartung und Wiederherstellung |
+| [Zusammenarbeit](docs/team.md) | Verantwortlichkeiten und GitHub-Workflow |
+| [KI-Nutzung](ai-usage.md) | Eingesetzte KI-Werkzeuge und Verwendungszwecke |
+
+Wir ergänzen die Dokumentation schrittweise und halten unsere tatsächlichen Konfigurationen sowie die Ergebnisse der durchgeführten Tests fest.
