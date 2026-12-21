@@ -35,9 +35,9 @@ Für unsere Umsetzung planen wir folgende Technologien:
 | --- | --- | --- |
 | Betriebssystem | Ubuntu 26.04.1 LTS | Vorhanden |
 | Containerisierung | Docker und Docker Compose | Installiert und geprüft |
-| Anwendung | Immich | Konfiguriert, noch nicht gestartet |
-| Datenbank | PostgreSQL | Konfiguriert, noch nicht gestartet |
-| Cache | Valkey | Konfiguriert, noch nicht gestartet |
+| Anwendung | Immich v3.4.3 | In Betrieb, healthy |
+| Datenbank | PostgreSQL mit VectorChord | In Betrieb, healthy |
+| Cache | Valkey 9 | In Betrieb, healthy |
 | Reverse Proxy | Caddy | Geplant |
 | Authentication Provider | Authelia (OIDC) | Geplant |
 | Hardening | Fail2Ban und Firewall | Offen |
@@ -121,14 +121,14 @@ Unsere bisherigen Prüfungen haben folgende Systeminformationen ergeben:
 | Betriebssystem | Ubuntu 26.04.1 LTS |
 | Architektur | x86_64 |
 | CPU | 4 vCPU |
-| RAM | 3,3 GiB |
+| RAM | 7,25 GiB (8 GB zugewiesen) |
 | Swap | 3,8 GiB |
 | Virtuelle Festplatte | 100 GiB |
 | Root-Dateisystem | ca. 48 GiB |
 | Freier Speicher | ca. 38 GiB |
 | Docker | 29.10.1; Compose v5.8.1 |
 
-Der verfügbare Arbeitsspeicher liegt unter der offiziellen Mindestanforderung von Immich. Wir haben die Containerkonfiguration vorbereitet und die Images heruntergeladen. Die Container wurden noch nicht gestartet. Eine RAM-Erweiterung haben wir angefragt.
+Nach der RAM-Erweiterung haben wir Immich, PostgreSQL und Valkey erfolgreich in Betrieb genommen. Alle drei Container erreichen den Status `healthy`. Upload, Anzeige und Download eines Testfotos sowie Container- und VM-Neustart wurden erfolgreich getestet. Die Ergebnisse dokumentieren wir in [operations.md](docs/operations.md).
 
 ## 5. Repository-Struktur
 

@@ -53,16 +53,22 @@ Wir haben Docker und Docker Compose erfolgreich geprüft.
 Unsere Compose-Konfiguration wurde ohne Fehler validiert.
 Die Images für Immich, PostgreSQL und Valkey wurden heruntergeladen.
 
-Die Container wurden noch nicht gestartet. Deshalb stehen
-Funktionstests, Uploads und Neustarttests weiterhin aus.
+Nach der Vorbereitung haben wir alle drei Container erfolgreich
+gestartet. Die Funktionstests sowie die Container- und VM-Neustarttests
+wurden am 21.12.2026 erfolgreich durchgeführt. Die Ergebnisse sind
+im Abschnitt „Phase 02 – Inbetriebnahme und Funktionstests“ dokumentiert.
 
-### Offene Voraussetzungen
+### Infrastrukturentscheidungen und offene Anforderungen
 
-- Wir warten auf die Rückmeldung zur RAM-Erweiterung.
-- Wir müssen das HTTPS-Zugriffsmodell mit Moritz klären.
+- Die RAM-Erweiterung auf 8 GB wurde von Moritz bestätigt und umgesetzt.
+- Ein öffentlicher Zugriff ist nicht vorgesehen. Die interne Erreichbarkeit
+  über Hochschulnetz beziehungsweise VPN wurde bestätigt.
+- Die konkrete Umsetzung der ursprünglichen HTTPS-Anforderung bleibt
+  für Phase 03 zu klären.
 - Wir müssen bestätigen, ob der separate PostgreSQL-Container
   die Anforderung an eine externe Datenbank erfüllt.
-- Wir benötigen ein Backup-Ziel außerhalb unserer VM.
+- Für Phase 06 stellt die Hochschule eine separate Backup-VM bereit.
+  Die konkrete Einrichtung erfolgt anhand der Moodle-Anleitung.
 
 ### Prüfung der Medienverzeichnisrechte
 
@@ -101,8 +107,10 @@ Dadurch wartet Compose beim Start von Immich auf die
 Bereitschaft der beiden Dienste.
 
 Die Konfiguration wurde erfolgreich validiert.
-Die tatsächlichen Healthcheck-Ergebnisse im laufenden
-Betrieb müssen wir nach der Inbetriebnahme noch prüfen.
+Nach der Inbetriebnahme haben wir die Healthchecks aller drei
+Container erfolgreich geprüft. Immich, PostgreSQL und Valkey erreichten
+den Status `healthy`. Dies wurde auch nach dem vollständigen
+VM-Neustart bestätigt.
 
 ## Phase 02 – Inbetriebnahme und Funktionstests
 
