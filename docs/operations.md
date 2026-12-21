@@ -103,3 +103,69 @@ Bereitschaft der beiden Dienste.
 Die Konfiguration wurde erfolgreich validiert.
 Die tatsächlichen Healthcheck-Ergebnisse im laufenden
 Betrieb müssen wir nach der Inbetriebnahme noch prüfen.
+
+## Phase 02 – Inbetriebnahme und Funktionstests
+
+### Infrastrukturfreigabe
+
+Moritz Freund hat uns die RAM-Erweiterung auf 8 GB bestätigt.
+Auf unserer VM stehen 7,25 GiB nutzbarer Arbeitsspeicher
+zur Verfügung.
+
+Der Dienst ist ausschließlich für den internen Zugriff
+über das Hochschulnetz beziehungsweise VPN vorgesehen.
+Ein öffentlicher HTTPS-Zugang ist laut Moritz nicht vorgesehen.
+
+Die Domain `groupf.informatik.hs-fulda.de` ist über den
+internen NetLab-DNS auflösbar. Bei Bedarf ist auf dem
+Client ein manueller DNS-Override erforderlich.
+
+Für die spätere Datensicherung stellt die Hochschule
+eine separate Backup-VM bereit. Die Anleitung liegt in Moodle.
+
+### Erfolgreiche Inbetriebnahme
+
+Am 21.12.2026 haben wir Immich v3.4.3 mit PostgreSQL
+und Valkey erfolgreich gestartet.
+
+Alle drei Container erreichten den Status `healthy`.
+Die Immich-Weboberfläche antwortete mit HTTP 200.
+
+PostgreSQL akzeptierte Verbindungen und Valkey
+antwortete auf `redis-cli ping` mit `PONG`.
+
+### Funktionstests
+
+Wir haben folgende Funktionen erfolgreich getestet:
+
+- Administratorregistrierung und Anmeldung
+- Foto-Upload
+- Anzeige des hochgeladenen Fotos
+- Foto-Download
+- Speicherung der Originaldatei im Medienverzeichnis
+- Erstellung von Vorschaubildern
+
+### Persistenz und Neustartverhalten
+
+Wir haben zunächst alle drei Container kontrolliert
+neu gestartet und anschließend die gesamte VM neu gestartet.
+
+Docker und alle drei Container starteten nach dem
+VM-Neustart automatisch.
+
+Alle Healthchecks erreichten erneut den Status `healthy`.
+Die Immich-Weboberfläche war wieder erreichbar.
+
+Unsere Testdatei `Kuchen.jpg` blieb unverändert.
+Die SHA-256-Prüfsumme war vor und nach den Neustarts identisch.
+
+Auch nach dem VM-Neustart war das Foto weiterhin
+in der Immich-Weboberfläche sichtbar.
+
+### Noch offene Punkte
+
+- Die Vorgabe zur externen PostgreSQL-Datenbank
+  muss abschließend mit Moritz geklärt werden.
+- Die Dokumentation und Abnahmekriterien müssen
+  gemeinsam überprüft werden.
+- Der abschließende Pull Request benötigt ein Review.
