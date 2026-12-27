@@ -24,5 +24,7 @@ jobs:
       - name: Validate Compose if present
         run: |
           if [ -f config/compose.yaml ]; then
+            test ! -e config/.env
+            cp config/.env.example config/.env
             docker compose --env-file config/.env.example -f config/compose.yaml config --quiet
           fi
