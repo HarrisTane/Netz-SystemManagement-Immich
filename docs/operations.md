@@ -218,13 +218,26 @@ antwortete `/api/users/me` mit HTTP 401. Die Mounts für Medien und
 PostgreSQL waren vorhanden. Hassan hat die Neustarttests von Harris
 nicht wiederholt.
 
+### Zugriff auf die Mediendateien am 27.12.2026
+
+Am 24.12. meldete `find -readable` für den Benutzer `newspring` ohne sudo
+12 lesbare Dateien. Am 27.12. waren es vor der Änderung 15.
+
+Hassan hat auf `netsysman6` mit `sudo chmod 750 /srv/immich` nur die Rechte
+des übergeordneten Verzeichnisses von `755` auf `750` geändert.
+Eigentümer und Gruppe bleiben `root:root`. Das eingebundene Verzeichnis
+`/srv/immich/library` behält den Modus `755`.
+
+Danach meldete `find` für `newspring` ohne sudo „Permission denied“.
+Mit sudo waren weiterhin 15 Dateien vorhanden. Im Container bestätigten
+`test -r`, `test -w` und `test -x` die Zugriffsrechte auf `/data`.
+Alle drei Container meldeten `healthy`. Die Immich-API antwortete mit
+`{"res":"pong"}`. Einen Upload haben wir bei dieser Prüfung nicht durchgeführt.
+
 ### Offene Punkte aus dem Review
 
 - Für die unabhängige Prüfung von Anmeldung, Upload, Download und
   Abmeldung fehlt noch ein Testkonto.
-- Der lokale Benutzer `newspring` konnte laut `find -readable` alle 12 Dateien
-  unter `/srv/immich/library` ohne sudo lesen (Dateien `644`, Verzeichnisse
-  `755`). Das Team muss die erforderlichen Zugriffsrechte klären.
 - Am 27.12.2026 hat Hassan die Compose-Prüfung mit einer temporären
   Kopie der `.env.example` lokal erfolgreich getestet (`d57db1d`).
   Der Nachweis in GitHub Actions steht noch aus.
