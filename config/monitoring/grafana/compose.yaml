@@ -1,0 +1,30 @@
+name: immich-phase05-grafana
+services:
+  grafana:
+    image: grafana/grafana:13.4.1
+    network_mode: host
+    restart: unless-stopped
+    user: "472"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      GF_SERVER_HTTP_ADDR: "127.0.0.1"
+      GF_SERVER_HTTP_PORT: "13000"
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/admin_password
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - data:/var/lib/grafana
+      - ./metrics.yml:/etc/grafana/provisioning/datasources/metrics.yml:ro
+      - ./provider.yml:/etc/grafana/provisioning/dashboards/provider.yml:ro
+      - ./dashboards:/etc/grafana/immich:ro
+      - type: bind
+        source: /etc/immich-phase05/admin_password
+        target: /run/secrets/admin_password
+        read_only: true
+        bind:
+          create_host_path: false
+volumes:
+  data: {}

@@ -1,0 +1,3 @@
+- targets: ["http://groupf.informatik.hs-fulda.de/api/server/ping"]
+  labels:
+    path: domain
