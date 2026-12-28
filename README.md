@@ -10,7 +10,7 @@ Unser Ziel ist es, Immich auf der bereitgestellten Hochschul-VM zu installieren 
 Wir dokumentieren unsere Konfigurationen, technischen Entscheidungen und Testergebnisse während der Umsetzung, sodass wir den Dienst später nachvollziehbar warten und wiederherstellen können.
 
 **Projektteam:** Harris und Hassan  
-**Aktueller Stand:** Phase 02 im Review, Phasen 03 und 05 auf der VM im Testbetrieb geprüft
+**Aktueller Stand:** Phase 02 in `main` integriert. Caddy läuft auf der VM. Die Abnahme von Phase 03 steht noch aus.
 
 ## 1. Projektziele
 
@@ -42,7 +42,7 @@ Für unsere Umsetzung planen wir folgende Technologien:
 | Authentication Provider | Authelia (OIDC) | Geplant |
 | Hardening | Fail2Ban und Firewall | Offen |
 | Monitoring | Prometheus, Node Exporter und Blackbox Exporter | Auf der VM getestet |
-| Observability | Grafana und Loki | Testdaten ausgewertet |
+| Observability | Grafana und Loki | Live-Logs in Loki bestätigt |
 | Backup | Automatisierte Sicherung und Restore | Offen |
 
 Die endgültige Konfiguration unserer Begleitdienste legen wir unter Berücksichtigung der verfügbaren VM-Ressourcen fest.
