@@ -13,3 +13,8 @@
   geprüft. ChatGPT half bei der Anpassung und beim lokalen Test des
   CI-Workflows sowie bei der Überarbeitung der Betriebsanleitung.
   Die Befehle auf der Hochschul-VM habe ich selbst ausgeführt.
+
+## Phase 03 – Hassan
+
+- 28.12.2026 – ChatGPT half mir bei der Caddy-Konfiguration, der
+  Auswertung der Tests auf der VM und dem Entwurf der Betriebsanleitung.

@@ -9,7 +9,7 @@ Wir arbeiten die Phasen in der festgelegten Reihenfolge ab und dokumentieren uns
 |---|---|---|---|
 | 01 | Repository und Zusammenarbeit | Harris | Hassan |
 | 02 | Immich und PostgreSQL | Harris | Hassan |
-| 03 | Domain, Reverse Proxy und HTTPS | Hassan | Harris |
+| 03 | Interne Domain und Caddy (HTTP) | Hassan | Harris |
 | 04 | Authentifizierung und Hardening | Harris | Hassan |
 | 05 | Monitoring und Observability | Hassan | Harris |
 | 06 | Backup und Wiederherstellung | Harris | Hassan |
