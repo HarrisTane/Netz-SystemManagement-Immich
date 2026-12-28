@@ -6,7 +6,7 @@ Für jeden Eintrag: **Nachweis + Testdatum + Bearbeiter + Reviewer** im PR oder 
 |---|---|---|
 | Immich mit Dozent abgestimmt | Genehmigung in Moodle/Email | offen |
 | VM und Architektur | OS/RAM/CPU/Volumes/Netze und Begründung zur Machbarkeit | offen |
-| Domain + Reverse Proxy | NetLab-DNS, interner HTTP-Aufruf auf Port 80, Proxy → Backend, Header und falscher Host (Ausnahme vom 21.12.2026 laut Issue #5: kein HTTPS) | offen |
+| Domain + Reverse Proxy | NetLab-DNS, interner HTTP-Aufruf auf Port 80, Proxy → Backend, Header und falscher Host (Ausnahme vom 21.12.2026 laut Issue #5: kein HTTPS) | [VPN-Ping über Port 80 erfolgreich](operations.md), Client-IP und Kontotests offen |
 | Externe PostgreSQL-Datenbank | eigener Dienst, ohne öffentlichen Port, Verbindungstest mit Immich | offen |
 | Authentication Provider | OIDC-Login/Logout im Browser und App, dokumentierter Schutz der Adminoberflächen | offen |
 | Fail2Ban + Hardening | Logfilter-Test und tatsächlicher Ban; SSH, Rechte, Firewall, Docker-Port-Audit | offen |

@@ -10,7 +10,7 @@ Unser Ziel ist es, Immich auf der bereitgestellten Hochschul-VM zu installieren 
 Wir dokumentieren unsere Konfigurationen, technischen Entscheidungen und Testergebnisse während der Umsetzung, sodass wir den Dienst später nachvollziehbar warten und wiederherstellen können.
 
 **Projektteam:** Harris und Hassan  
-**Aktueller Stand:** Phase 02 im Review, Phase 03 vorbereitet und auf der VM lokal getestet
+**Aktueller Stand:** Phase 02 in `main` integriert. Caddy läuft auf der VM. Die Abnahme von Phase 03 steht noch aus.
 
 ## 1. Projektziele
 
@@ -18,7 +18,7 @@ Mit unserem Projekt wollen wir folgende Anforderungen umsetzen:
 
 - **Immich:** Wir betreiben eine eigene Foto- und Videoverwaltung.
 - **Datenbank:** Wir verwenden PostgreSQL als separaten Datenbankdienst.
-- **Netzwerk:** Caddy soll Anfragen aus dem Hochschulnetz bzw. VPN an Immich weiterleiten.
+- **Netzwerk:** Caddy leitet interne Anfragen an Immich weiter.
 - **Authentifizierung:** Wir binden einen externen Authentication Provider an.
 - **Sicherheit:** Wir sichern unsere VM und den Dienst unter anderem mit Fail2Ban ab.
 - **Monitoring:** Wir überwachen die Erreichbarkeit und Ressourcen unserer Dienste.
@@ -38,7 +38,7 @@ Für unsere Umsetzung planen wir folgende Technologien:
 | Anwendung | Immich v3.4.3 | In Betrieb, healthy |
 | Datenbank | PostgreSQL mit VectorChord | In Betrieb, healthy |
 | Cache | Valkey 9 | In Betrieb, healthy |
-| Reverse Proxy | Caddy 2.11.9 | Lokal auf der VM getestet |
+| Reverse Proxy | Caddy 2.11.9 | Aktiv auf Port 80, VPN-Aufruf geprüft |
 | Authentication Provider | Authelia (OIDC) | Geplant |
 | Hardening | Fail2Ban und Firewall | Offen |
 | Monitoring | Prometheus und Host-Metriken | Geplant |
@@ -54,7 +54,7 @@ Wir teilen unsere Umsetzung in sieben Phasen auf. Jede Phase bearbeiten wir übe
 | Phase | Schwerpunkt | Status |
 | --- | --- | --- |
 | 01 | Repository und Zusammenarbeit | Abgeschlossen |
-| 02 | Immich und PostgreSQL | Im Review (PR #4) |
+| 02 | Immich und PostgreSQL | In `main` integriert (PR #4) |
 | 03 | Interne Domain und Caddy (HTTP) | In Bearbeitung |
 | 04 | Authentifizierung und Hardening | Geplant |
 | 05 | Monitoring und Observability | Geplant |
@@ -77,8 +77,8 @@ Wir teilen unsere Umsetzung in sieben Phasen auf. Jede Phase bearbeiten wir übe
 
 ### Phase 03 – Interne Domain und Caddy (HTTP)
 
-- Wir richten unsere Domain und die DNS-Auflösung ein.
-- Wir konfigurieren Caddy als Reverse Proxy.
+- Am 28.12.2026 antwortete der API-Ping über die interne Domain aus dem VPN mit HTTP 200 und `pong`.
+- Die Tests mit einem eigenen Konto über Caddy stehen noch aus.
 - Gemäß der Rückmeldung vom 21.12.2026 (siehe [Issue #5](https://github.com/HarrisTane/Netz-SystemManagement-Immich/issues/5)) verwenden wir im NetLab HTTP ohne öffentliche Freigabe und ohne TLS.
 - **Abschluss:** Über `http://groupf.informatik.hs-fulda.de` funktionieren Aufruf, Upload und Download im internen Netz.
 

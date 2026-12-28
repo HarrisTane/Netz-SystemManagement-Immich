@@ -16,5 +16,5 @@
 
 ## Phase 03 – Hassan
 
-- 28.12.2026 – ChatGPT half mir bei der Caddy-Konfiguration, der
+- 28.12.2026 – ChatGPT half mir bei der Caddy-Konfiguration, beim Deployment-Skript, bei der
   Auswertung der Tests auf der VM und dem Entwurf der Betriebsanleitung.
