@@ -8,11 +8,11 @@ Wir arbeiten die Phasen in der festgelegten Reihenfolge ab und dokumentieren uns
 | Phase | Schwerpunkt | Umsetzung | Review |
 |---|---|---|---|
 | 01 | Repository und Zusammenarbeit | Harris | Hassan |
-| 02 | Immich und PostgreSQL | Hassan | Harris |
-| 03 | Domain, Reverse Proxy und HTTPS | Harris | Hassan |
-| 04 | Authentifizierung und Hardening | Hassan | Harris |
-| 05 | Monitoring und Observability | Harris | Hassan |
-| 06 | Backup und Wiederherstellung | Hassan | Harris |
+| 02 | Immich und PostgreSQL | Harris | Hassan |
+| 03 | Domain, Reverse Proxy und HTTPS | Hassan | Harris |
+| 04 | Authentifizierung und Hardening | Harris | Hassan |
+| 05 | Monitoring und Observability | Hassan | Harris |
+| 06 | Backup und Wiederherstellung | Harris | Hassan |
 | 07 | Gesamtabnahme und Dokumentation | Beide | Gegenseitig |
 
 Die Zuordnung legt die Hauptverantwortung fest. Bei Bedarf teilen wir einzelne Aufgaben innerhalb einer Phase auf. Beide müssen die eingesetzten Komponenten verstehen und die eigenen Ergebnisse erklären können.

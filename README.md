@@ -10,7 +10,7 @@ Unser Ziel ist es, Immich auf der bereitgestellten Hochschul-VM zu installieren 
 Wir dokumentieren unsere Konfigurationen, technischen Entscheidungen und Testergebnisse während der Umsetzung, sodass wir den Dienst später nachvollziehbar warten und wiederherstellen können.
 
 **Projektteam:** Harris und Hassan  
-**Aktueller Stand:** Phase 01 – Repository und Zusammenarbeit
+**Aktueller Stand:** Phase 02 – Immich und PostgreSQL (in Bearbeitung)
 
 ## 1. Projektziele
 
@@ -34,10 +34,10 @@ Für unsere Umsetzung planen wir folgende Technologien:
 | Bereich | Technologie | Status |
 | --- | --- | --- |
 | Betriebssystem | Ubuntu 26.04.1 LTS | Vorhanden |
-| Containerisierung | Docker und Docker Compose | Offen |
-| Anwendung | Immich | Offen |
-| Datenbank | PostgreSQL | Offen |
-| Cache | Valkey | Offen |
+| Containerisierung | Docker und Docker Compose | Installiert und geprüft |
+| Anwendung | Immich v3.4.3 | In Betrieb, healthy |
+| Datenbank | PostgreSQL mit VectorChord | In Betrieb, healthy |
+| Cache | Valkey 9 | In Betrieb, healthy |
 | Reverse Proxy | Caddy | Geplant |
 | Authentication Provider | Authelia (OIDC) | Geplant |
 | Hardening | Fail2Ban und Firewall | Offen |
@@ -53,8 +53,8 @@ Wir teilen unsere Umsetzung in sieben Phasen auf. Jede Phase bearbeiten wir übe
 
 | Phase | Schwerpunkt | Status |
 | --- | --- | --- |
-| 01 | Repository und Zusammenarbeit | In Bearbeitung |
-| 02 | Immich und PostgreSQL | Geplant |
+| 01 | Repository und Zusammenarbeit | Abgeschlossen |
+| 02 | Immich und PostgreSQL | In Bearbeitung |
 | 03 | Domain, Reverse Proxy und HTTPS | Geplant |
 | 04 | Authentifizierung und Hardening | Geplant |
 | 05 | Monitoring und Observability | Geplant |
@@ -121,14 +121,14 @@ Unsere bisherigen Prüfungen haben folgende Systeminformationen ergeben:
 | Betriebssystem | Ubuntu 26.04.1 LTS |
 | Architektur | x86_64 |
 | CPU | 4 vCPU |
-| RAM | 3,3 GiB |
+| RAM | 7,25 GiB (8 GB zugewiesen) |
 | Swap | 3,8 GiB |
 | Virtuelle Festplatte | 100 GiB |
 | Root-Dateisystem | ca. 48 GiB |
 | Freier Speicher | ca. 38 GiB |
-| Docker | Noch nicht installiert |
+| Docker | 29.10.1; Compose v5.8.1 |
 
-Der verfügbare Arbeitsspeicher liegt unter der offiziellen Mindestanforderung von Immich. Bevor wir mit der Installation beginnen, müssen wir daher klären, ob wir die VM erweitern können oder eine ressourcenreduzierte Konfiguration benötigen.
+Nach der RAM-Erweiterung haben wir Immich, PostgreSQL und Valkey erfolgreich in Betrieb genommen. Alle drei Container erreichen den Status `healthy`. Upload, Anzeige und Download eines Testfotos sowie Container- und VM-Neustart wurden erfolgreich getestet. Die Ergebnisse dokumentieren wir in [operations.md](docs/operations.md).
 
 ## 5. Repository-Struktur
 

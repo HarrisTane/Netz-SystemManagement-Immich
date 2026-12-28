@@ -1,16 +1,15 @@
-## Änderung / GitHub-Issue
-Closes #
+## Änderungen
 
-## Verantwortung
-- Owner:
-- Reviewer:
-- Phase:
+<!-- Was wurde geändert und warum? -->
 
-## Prüfung und konkrete Nachweise
-- [ ] Eigene Konfiguration getestet / Ergebnis beigefügt
-- [ ] Nachweis für betroffene Professor-Kriterien in `docs/requirements.md` oder `docs/operations.md`
-- [ ] `docker stats --no-stream` nach Deployment protokolliert (soweit zutreffend)
-- [ ] Keine Secrets, privaten Medien oder Backupdaten im Diff
-- [ ] Reviewer hat Funktion und Sicherheitsauswirkung geprüft
+## Zugehöriges Issue
 
-## Rollback / offene Risiken
+<!-- Wenn dieser Pull Request das Issue abschließt, trage hier `Closes #NUMMER` ein. -->
+
+## Prüfung
+
+<!-- Was hast du geprüft und mit welchem Ergebnis? Bei reinen Dokumentationsänderungen reicht eine kurze Beschreibung der Prüfung. -->
+
+## Hinweise fürs Review
+
+<!-- Welche Stellen oder Entscheidungen soll das Team besonders prüfen? -->
