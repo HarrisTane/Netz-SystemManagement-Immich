@@ -5,4 +5,11 @@
 - Zweck: Analyse der Vorlesungsskripte 01–07; Review des vorgeschlagenen Implementierungsplans; Projektstruktur, Kriterienmatrix, Git-Workflow.
 - Verantwortung: Beide Teammitglieder prüfen und verstehen sämtliche Konfigurationen und führen Tests selbst aus.
 
-Weitere KI-Nutzung mit Datum und Einsatzzweck fortlaufend ergänzen.
+## Phase 02 – Hassan
+
+- 24.12.2026 – ChatGPT unterstützte mich beim Review von PR #4, bei der
+  Auswertung der VM-Tests und bei der Formulierung des Reviews.
+- 27.12.2026 – Mit ChatGPT habe ich die DNS-Auflösung und die Zugriffsrechte
+  geprüft. ChatGPT half bei der Anpassung und beim lokalen Test des
+  CI-Workflows sowie bei der Überarbeitung der Betriebsanleitung.
+  Die Befehle auf der Hochschul-VM habe ich selbst ausgeführt.
