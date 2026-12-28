@@ -324,7 +324,8 @@ Caddy stoppen, die gesicherte Compose-Datei wiederherstellen und
 `sudo docker compose up -d --no-deps immich-server` ausführen.
 Danach den lokalen API-Ping und die Erreichbarkeit per SSH prüfen.
 
-Offen bleiben der direkte VPN-Aufruf auf Port 80, die Prüfung der
+Der API-Aufruf über VPN auf Port 80 lieferte am 28.12.2026 HTTP 200.
+Offen bleiben die Prüfung der
 weitergeleiteten Header am Backend, der Zugriff mit Testkonto samt
 Bildanzeige, Upload und Download sowie Neustart und Ressourcenmessung
 in der Zielkonfiguration. Ergebnisse mit Datum und Review ergänzen.

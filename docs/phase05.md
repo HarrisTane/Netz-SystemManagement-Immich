@@ -15,8 +15,8 @@ kann Ziele im Netz der VM ansprechen und darf nicht öffentlich erreichbar sein.
 | Node Exporter | 19100 | CPU, Arbeitsspeicher und Systemlast der Linux-VM |
 | Blackbox Exporter | 19115 | HTTP 200 und JSON-Feld res mit Wert pong, keine Weiterleitungen |
 
-Das Backend wird direkt über 127.0.0.1:2283 geprüft. Erst nach Freigabe
-des internen HTTP-Zugangs die Datei targets/domain.yml.disabled als
+Das Backend wird direkt über 127.0.0.1:2283 geprüft. Für den freigegebenen
+internen HTTP-Zugang die Datei targets/domain.yml.disabled als
 targets/domain.yml kopieren. Prometheus liest die neue Datei automatisch ein.
 Vorher den Prüfpfad mit Phase 04 abstimmen. Eine Weiterleitung zur Anmeldung
 gilt im Test als Fehler. Die Überwachung auf derselben VM erkennt keinen
@@ -32,7 +32,8 @@ Targets unter /targets prüfen. Für die Oberfläche vom Client aus den
 SSH-Tunnel `ssh -N -L 127.0.0.1:19090:127.0.0.1:19090 newspring@10.33.18.206`
 öffnen. Prometheus ist dann unter http://127.0.0.1:19090 erreichbar.
 Zum Anhalten im Monitoring-Verzeichnis `sudo docker compose stop` verwenden.
-Die Testdienste starten nach einem VM-Neustart nicht automatisch.
+Mit `restart: unless-stopped` starten die sechs Dienste mit Docker erneut,
+sofern sie zuvor liefen. Manuell gestoppte Container bleiben gestoppt.
 
 | Frage | PromQL |
 | --- | --- |
@@ -61,11 +62,11 @@ prüft `bash collector/start.sh` die Übertragung mit einem eigenen Testzugriff.
 
 Bei up=0 zuerst den Messdienst prüfen. Bei up=1 und probe_success=0
 HTTP-Status und Laufzeit vergleichen. Ist nur der Domainpfad betroffen,
-DNS, Weiterleitung und Caddy prüfen. Nach dem finalen Caddy-Deployment
+DNS, Weiterleitung und Caddy prüfen. Auf der VM
 zeigt folgender Aufruf im Monitoring-Verzeichnis nur UTC-Zeit, Status und Dauer:
 
 ```bash
-sudo docker compose -f /opt/immich/compose.yaml logs --no-log-prefix --since 15m caddy | python3 access.py
+sudo docker compose --project-directory /opt/immich logs --no-log-prefix --since 15m caddy | python3 access.py
 ```
 
 ## Prüfprotokoll vom 28.12.2026 – Hassan
@@ -102,7 +103,7 @@ blieb erreichbar. Die Ursache war die gezielt geänderte HTTP-Antwort.
 Die Testprotokolle gehören zu einem eigenen Datenstrom, getrennt vom
 Caddy-Import.
 
-## Laufende Logübernahme vorbereiten
+## Laufende Logübernahme
 
 `bash start.sh` in `config/monitoring/collector` startet den Collector und
 prüft den Weg bis Loki mit einem temporären Caddy ohne externes Netzwerk.
@@ -112,18 +113,37 @@ den Eintrag `{"status": 200, "duration_ms": 0.082}`. Die Dauer bezieht sich
 auf die HTTP-Anfrage beim Test-Caddy. Der produktive Proxy war nicht beteiligt.
 
 Der Collector läuft bis zum Stopp mit `sudo docker compose stop collector`.
-Nach einem VM-Neustart muss er erneut gestartet werden.
 
-Erst beim Deployment von Phase 03 die Datei `collector/caddy.logging.yaml`
-als zweite Compose-Datei zur Immich-Konfiguration einbinden. Docker sendet
+Für den laufenden Betrieb `collector/caddy.logging.yaml` als
+`/opt/immich/compose.override.yaml` ablegen. In `/opt/immich`
+`sudo docker compose up -d --no-deps caddy` ausführen. Docker sendet
 Caddy-Logs per UDP an 127.0.0.1:15140. Der Collector übergibt nur Zeit,
 HTTP-Status und Dauer an Loki. Bei Ausfällen können Einträge verloren gehen.
 Für die Live-Ansicht `caddy-live.json` aus dem Collector-Verzeichnis nach
 `../grafana/dashboards/` kopieren. Der Stream `environment="live"` ist
 vom Test und vom einmaligen Import getrennt.
 
+### Domain und Live-Logs am 28.12.2026 – Hassan
+
+Der Mac erreichte über das Hochschul-VPN den Ping-Endpunkt unter
+`http://groupf.informatik.hs-fulda.de/api/server/ping` mit HTTP 200 und
+`{"res":"pong"}`. Nach Aktivierung von `targets/domain.yml` meldete
+Prometheus für `backend` und `domain` jeweils `probe_success=1`.
+
+Die Loki-Abfrage `{job="caddy",environment="live"}` lieferte drei
+HTTP-200-Antworten im Abstand von jeweils rund 15 Sekunden.
+Die Dauer betrug in zeitlicher Reihenfolge 4,546 ms, 4,641 ms und 7,072 ms.
+
+### Neustartverhalten am 28.12.2026 – Hassan
+
+Nach der Sicherung der vier Compose-Dateien habe ich die Neustartregel
+auf `unless-stopped` gesetzt. `docker inspect` bestätigte die Regel und
+den Zustand `running` für Prometheus, Node Exporter, Blackbox Exporter,
+Grafana, Loki und den Collector. Die VM wurde dabei nicht neu gestartet.
+
 ## Offen
 
-- Fortlaufende, gefilterte Übernahme der Caddy-Zugriffe nach dem Deployment.
-- Unabhängige Prüfung über den internen Domainpfad.
+- Automatischen Start beim nächsten geplanten VM-Neustart prüfen.
+- Die laufende Überwachung befindet sich auf derselben VM wie Immich.
+  Ein dauerhafter externer Messpunkt fehlt.
 - Entscheidung über externe Benachrichtigungen und Review durch Harris.

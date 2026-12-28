@@ -10,8 +10,8 @@ Für jeden Eintrag: **Nachweis + Testdatum + Bearbeiter + Reviewer** im PR oder 
 | Externe PostgreSQL-Datenbank | eigener Dienst, ohne öffentlichen Port, Verbindungstest mit Immich | offen |
 | Authentication Provider | OIDC-Login/Logout im Browser und App, dokumentierter Schutz der Adminoberflächen | offen |
 | Fail2Ban + Hardening | Logfilter-Test und tatsächlicher Ban; SSH, Rechte, Firewall, Docker-Port-Audit | offen |
-| Monitoring | unabhängiger interner HTTP-Check, Host-Metriken, Erreichbarkeits-/Ausfalltest | [VM-Test bestanden](phase05.md), unabhängiger Domaincheck offen |
-| Observability | strukturierte/abfragbare Logs, Fehler zeitlich zuordnen und Diagnose zeigen | [Testlogs ausgewertet](phase05.md), laufende Caddy-Anbindung offen |
+| Monitoring | unabhängiger interner HTTP-Check, Host-Metriken, Erreichbarkeits-/Ausfalltest | [VPN-Aufruf, Host-Metriken und Ausfalltest geprüft](phase05.md) |
+| Observability | strukturierte/abfragbare Logs, Fehler zeitlich zuordnen und Diagnose zeigen | [Live-Logs und Fehlerdiagnose geprüft](phase05.md) |
 | Automatisches Backup | Sicherungsumfang, Intervall, Aufbewahrung, getrenntes Ziel und Fehlererkennung | offen |
 | Restore-Test | DB + Originalmedien + Konfiguration auf Testumgebung wiederhergestellt | offen |
 | Wartbarkeit | Start/Stopp, Neustart, Update, Rollback erklärt und geprüft | offen |
