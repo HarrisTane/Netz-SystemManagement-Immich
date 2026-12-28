@@ -328,3 +328,9 @@ Offen bleiben der direkte VPN-Aufruf auf Port 80, die Prüfung der
 weitergeleiteten Header am Backend, der Zugriff mit Testkonto samt
 Bildanzeige, Upload und Download sowie Neustart und Ressourcenmessung
 in der Zielkonfiguration. Ergebnisse mit Datum und Review ergänzen.
+
+## Phase 05 – Monitoring und Observability
+
+Die [Betriebsanleitung für das Monitoring](phase05.md) enthält die Startschritte,
+PromQL-Abfragen und das Prüfprotokoll vom 28.12.2026. Für den Ausfalltest
+lieferte ein separater Testdienst HTTP 503. Immich blieb erreichbar.

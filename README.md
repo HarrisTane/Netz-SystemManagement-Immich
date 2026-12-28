@@ -10,7 +10,7 @@ Unser Ziel ist es, Immich auf der bereitgestellten Hochschul-VM zu installieren 
 Wir dokumentieren unsere Konfigurationen, technischen Entscheidungen und Testergebnisse während der Umsetzung, sodass wir den Dienst später nachvollziehbar warten und wiederherstellen können.
 
 **Projektteam:** Harris und Hassan  
-**Aktueller Stand:** Phase 02 im Review, Phase 03 vorbereitet und auf der VM lokal getestet
+**Aktueller Stand:** Phase 02 im Review, Phasen 03 und 05 auf der VM im Testbetrieb geprüft
 
 ## 1. Projektziele
 
@@ -41,8 +41,8 @@ Für unsere Umsetzung planen wir folgende Technologien:
 | Reverse Proxy | Caddy 2.11.9 | Lokal auf der VM getestet |
 | Authentication Provider | Authelia (OIDC) | Geplant |
 | Hardening | Fail2Ban und Firewall | Offen |
-| Monitoring | Prometheus und Host-Metriken | Geplant |
-| Observability | Grafana und Loki | Geplant |
+| Monitoring | Prometheus, Node Exporter und Blackbox Exporter | Auf der VM getestet |
+| Observability | Grafana und Loki | Testdaten ausgewertet |
 | Backup | Automatisierte Sicherung und Restore | Offen |
 
 Die endgültige Konfiguration unserer Begleitdienste legen wir unter Berücksichtigung der verfügbaren VM-Ressourcen fest.
@@ -57,7 +57,7 @@ Wir teilen unsere Umsetzung in sieben Phasen auf. Jede Phase bearbeiten wir übe
 | 02 | Immich und PostgreSQL | Im Review (PR #4) |
 | 03 | Interne Domain und Caddy (HTTP) | In Bearbeitung |
 | 04 | Authentifizierung und Hardening | Geplant |
-| 05 | Monitoring und Observability | Geplant |
+| 05 | Monitoring und Observability | In Arbeit |
 | 06 | Backup und Wiederherstellung | Geplant |
 | 07 | Gesamtabnahme und Dokumentation | Geplant |
 
@@ -170,6 +170,7 @@ Wir pflegen unsere technische Dokumentation während der gesamten Implementierun
 | --- | --- |
 | [Anforderungen](docs/requirements.md) | Vorgaben der Lehrveranstaltung und Abnahmekriterien |
 | [Betriebsdokumentation](docs/operations.md) | Installation, Betrieb, Wartung und Wiederherstellung |
+| [Monitoring und Observability](docs/phase05.md) | Betrieb, Fehlerdiagnose und Ausfalltest |
 | [Zusammenarbeit](docs/team.md) | Verantwortlichkeiten und GitHub-Workflow |
 | [KI-Nutzung](ai-usage.md) | Eingesetzte KI-Werkzeuge und Verwendungszwecke |
 
