@@ -1,0 +1,12 @@
+http://groupf.informatik.hs-fulda.de {
+	log {
+		output stdout
+		format json
+	}
+
+	reverse_proxy immich-server:2283
+}
+
+:80 {
+	respond "Not Found" 404
+}

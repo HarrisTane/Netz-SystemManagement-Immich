@@ -10,7 +10,24 @@
 name: immich
 
 services:
+  caddy:
+    # Caddy 2.11.9 Alpine
+    image: caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    ports:
+      - "10.33.18.206:80:80"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+    networks:
+      - proxy
+    depends_on:
+      immich-server:
+        condition: service_healthy
+
   immich-server:
+    networks:
+      - default
+      - proxy
     container_name: immich_server
     image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-release}
     # extends:
@@ -60,3 +77,6 @@ services:
 
 volumes:
   immich_postgres_data:
+
+networks:
+  proxy: {}
