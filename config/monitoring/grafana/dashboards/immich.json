@@ -1,0 +1,404 @@
+{
+  "uid": "immich-phase05",
+  "title": "Immich · netsysman6",
+  "schemaVersion": 39,
+  "version": 1,
+  "timezone": "browser",
+  "refresh": "15s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Immich · API",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "netsys-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Keine Daten",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Fehler",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "OK",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "probe_success{job=\"immich\",path=\"backend\"} and on(job,instance) (up{job=\"immich\",path=\"backend\"} == 1)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "netsys-prom"
+          },
+          "instant": true,
+          "range": false,
+          "legendFormat": "Immich · API"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "HTTP-Status",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "netsys-prom"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Keine Daten",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "probe_http_status_code{job=\"immich\",path=\"backend\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "netsys-prom"
+          },
+          "instant": true,
+          "range": false,
+          "legendFormat": "HTTP-Status"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Node Exporter",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "netsys-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Keine Daten",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Fehler",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "OK",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"node\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "netsys-prom"
+          },
+          "instant": true,
+          "range": false,
+          "legendFormat": "Node Exporter"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Aktive Alarme",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "netsys-prom"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Keine Daten",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(ALERTS{alertstate=\"firing\"}) or vector(0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "netsys-prom"
+          },
+          "instant": true,
+          "range": false,
+          "legendFormat": "Aktive Alarme"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "CPU-Auslastung",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "netsys-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "Keine Daten",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - avg(rate(node_cpu_seconds_total{job=\"node\",mode=\"idle\"}[2m])))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "netsys-prom"
+          },
+          "instant": false,
+          "range": true,
+          "legendFormat": "CPU-Auslastung"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Verfügbarer RAM",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "netsys-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "Keine Daten",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_memory_MemAvailable_bytes{job=\"node\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "netsys-prom"
+          },
+          "instant": false,
+          "range": true,
+          "legendFormat": "Verfügbarer RAM"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Dauer der HTTP-Prüfung",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "netsys-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Keine Daten",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "probe_duration_seconds{job=\"immich\",path=\"backend\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "netsys-prom"
+          },
+          "instant": false,
+          "range": true,
+          "legendFormat": "Dauer der HTTP-Prüfung"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Systemlast · 1 Minute",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "netsys-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Keine Daten",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_load1{job=\"node\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "netsys-prom"
+          },
+          "instant": false,
+          "range": true,
+          "legendFormat": "Systemlast · 1 Minute"
+        }
+      ]
+    }
+  ]
+}

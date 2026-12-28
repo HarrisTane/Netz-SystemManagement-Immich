@@ -1,0 +1,11 @@
+# Nur zusammen mit der Compose-Datei von Immich nach Freigabe verwenden.
+services:
+  caddy:
+    logging:
+      driver: syslog
+      options:
+        syslog-address: "udp://127.0.0.1:15140"
+        syslog-format: "rfc5424"
+        tag: "immich-caddy"
+        cache-max-size: "5m"
+        cache-max-file: "2"

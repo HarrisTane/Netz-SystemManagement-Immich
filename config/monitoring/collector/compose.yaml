@@ -1,0 +1,14 @@
+name: immich-phase05-collector
+services:
+  collector:
+    image: python:3.13-alpine
+    network_mode: host
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: "no"
+    mem_limit: 96m
+    command: ["python", "-IBu", "/app/collector.py"]
+    volumes:
+      - ./collector.py:/app/collector.py:ro
