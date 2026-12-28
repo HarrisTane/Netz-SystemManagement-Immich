@@ -3,7 +3,7 @@ services:
   grafana:
     image: grafana/grafana:13.4.1
     network_mode: host
-    restart: "no"
+    restart: unless-stopped
     user: "472"
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]

@@ -3,7 +3,7 @@ x-common: &common
   network_mode: host
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
-  restart: "no"
+  restart: unless-stopped
   read_only: true
 services:
   prometheus:

@@ -7,7 +7,7 @@ services:
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
-    restart: "no"
+    restart: unless-stopped
     mem_limit: 96m
     command: ["python", "-IBu", "/app/collector.py"]
     volumes:
