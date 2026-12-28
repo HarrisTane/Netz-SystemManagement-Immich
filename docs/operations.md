@@ -234,10 +234,128 @@ Mit sudo waren weiterhin 15 Dateien vorhanden. Im Container bestätigten
 Alle drei Container meldeten `healthy`. Die Immich-API antwortete mit
 `{"res":"pong"}`. Einen Upload haben wir bei dieser Prüfung nicht durchgeführt.
 
-### Offene Punkte aus dem Review
+### Stand nach dem Review von Phase 02
 
 - Für die unabhängige Prüfung von Anmeldung, Upload, Download und
   Abmeldung fehlt noch ein Testkonto.
 - Am 27.12.2026 hat Hassan die Compose-Prüfung mit einer temporären
   Kopie der `.env.example` lokal erfolgreich getestet (`d57db1d`).
-  Der Nachweis in GitHub Actions steht noch aus.
+  GitHub Actions bestätigte die Korrektur im Lauf Validate #5 für PR #4.
+
+## Phase 03 – Interner Zugriff über Caddy
+
+Hassan übernimmt die Umsetzung, Harris das Review ([Issue #5](https://github.com/HarrisTane/Netz-SystemManagement-Immich/issues/5)).
+Gemäß der dort dokumentierten Rückmeldung vom 21.12.2026 bleibt Immich
+im NetLab. HTTP verschlüsselt Anmeldedaten nicht. Für die Administration
+verwenden wir den SSH-Tunnel aus Phase 02. Für HTTP-Tests nur ein
+Testkonto und unkritische Bilder verwenden.
+
+### Vorprüfung am 27. und 28.12.2026
+
+Auf dem Mac lief die Route zur VM über das Hochschul-VPN. Beide regulären
+VPN-Resolver meldeten NXDOMAIN. Der NetLab-Resolver 10.33.16.100 lieferte
+für `groupf.informatik.hs-fulda.de` die Adresse `10.33.18.206`.
+Nach dem Eintrag `nameserver 10.33.16.100` in
+`/etc/resolver/groupf.informatik.hs-fulda.de` bestätigte
+`dscacheutil -q host -a name groupf.informatik.hs-fulda.de` die Adresse.
+
+Hassan testete Caddy 2.11.9 in einem separaten Compose-Projekt unter
+`/opt/immich-test` auf der VM. Nur für diesen Test war Caddy direkt an
+`immich_default` angeschlossen. Der Host-Port war `127.0.0.1:18080`.
+
+| Prüfung | Beobachtung |
+| --- | --- |
+| Compose und Caddyfile | Beide Konfigurationen gültig |
+| Backend | Beide Docker-Aliase zeigten auf 172.18.0.4. Der direkte Aufruf aus Caddy lieferte HTTP 200. |
+| Proxy | Startseite und Loginseite 200, API-Ping 200 mit pong, ohne Anmeldung auf /api/users/me 401 |
+| Falscher Host | invalid.example lieferte 404 |
+| Neustart nur von Caddy | Danach wieder 200 mit pong. Alle drei bisherigen Dienste blieben healthy. |
+| Browser | Loginseite in Chrome über SSH-Tunnel und lokale Namenszuordnung auf Port 18080 sichtbar |
+| Ressourcen | Momentaufnahme: 10,16 MiB RAM, 0,00 % CPU für Caddy |
+| Zugriffsprotokoll | JSON mit Host, Status und Dauer. 172.18.0.1 war das Docker-Gateway. Die VPN-Client-IP ist noch offen. |
+
+### Forwarded-Header am 28.12.2026 (B6, Hassan)
+
+In einem isolierten Container mit demselben Caddy-Image ersetzte ein
+Testdienst auf Port 8081 den Immich-Backenddienst. Eine normale Anfrage
+und eine mit vorgegebenen X-Forwarded-Werten ergaben jeweils HTTP 200.
+
+| Header | Vorgabe im zweiten Aufruf | Empfang am Testdienst bei beiden Aufrufen |
+| --- | --- | --- |
+| Host | groupf.informatik.hs-fulda.de | groupf.informatik.hs-fulda.de |
+| X-Forwarded-For | 192.0.2.123 | 127.0.0.1 |
+| X-Forwarded-Proto | https | http |
+| X-Forwarded-Host | invalid.example | groupf.informatik.hs-fulda.de |
+
+Caddy übernahm keinen der drei manipulierten Werte. Die Quelladresse
+127.0.0.1 gilt für diesen lokalen Test. Die tatsächliche Client-IP am
+Immich-Backend ist beim Zugriff über das VPN noch zu prüfen.
+Zum Abschluss stoppte Hassan nur den Testproxy im Projekt
+`/opt/immich-test` mit `sudo docker compose stop caddy`.
+
+### Inbetriebnahme auf netsysman6 am 28.12.2026 – Hassan
+
+Vor der Umstellung war Port 80 frei. Compose und Caddyfile bestanden
+die Validierung. Die aktive Compose-Datei entsprach anschließend der
+Fassung aus Commit `9403ce8`. Das Sicherungsverzeichnis der vorherigen
+Konfiguration liegt unter `/var/backups/immich-phase03.4XSfrDI2`.
+
+| Prüfung auf der VM | Ergebnis |
+| --- | --- |
+| Caddy | Container läuft, HTTP auf `10.33.18.206:80`, keine Host-Freigabe für 443 oder 2019 |
+| Immich | Nach der Neuerstellung `healthy`, Port 2283 nur auf `127.0.0.1` |
+| PostgreSQL und Valkey | Beide seit sechs Tagen aktiv und `healthy`, keine veröffentlichten Ports |
+| Docker-Netze | `immich_proxy` und `immich_default` vorhanden |
+
+Vom Mac mit aktivem Hochschul-VPN und dem oben beschriebenen Resolver
+habe ich die Domain ohne SSH-Tunnel und ohne `--resolve` aufgerufen.
+
+```bash
+curl -sS -w '\nHTTP %{http_code}\n' http://groupf.informatik.hs-fulda.de/api/server/ping
+```
+
+Die Antwort war `{"res":"pong"}` mit HTTP 200. Der Aufruf belegt den
+Zugriff vom VPN-Client. Ob andere Netze ausgeschlossen sind, lässt sich
+aus diesem Test allein nicht ableiten.
+
+### Betrieb und Fehlerdiagnose
+
+Der Pfad führt vom VPN-Client über die interne VM-Adresse auf Port 80
+zu Caddy und weiter zu `immich-server:2283`. Nur Immich verbindet
+die beiden Compose-Netze. PostgreSQL und Valkey bleiben im Standardnetz
+ohne Host-Ports. Die lokale Bindung von 2283 bleibt für SSH bestehen.
+
+Vor der Umstellung die zugelassenen Netzpfade prüfen. Die Bindung an
+die VM-Adresse allein schränkt die Quellnetze nicht ein. Die aktive
+Compose-Datei sichern, die SSH-Sitzung offen halten und ein kurzes
+Wartungsfenster abstimmen. Die neue Netzzuordnung kann Immich neu erstellen.
+Die produktive `.env` und die Datenträger bleiben unverändert.
+
+Nach Freigabe `config/compose.yaml` und `config/caddy/Caddyfile` mit
+gleicher Unterstruktur unter `/opt/immich` bereitstellen. Dort vor dem
+Start `sudo docker compose config --quiet` und
+`sudo docker compose run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile`
+prüfen. Bei geänderter Netzzuordnung zuerst
+`sudo docker compose up -d --no-deps --wait immich-server` ausführen.
+Sobald Immich bereit ist, `sudo docker compose up -d --no-deps caddy` starten.
+Status über `sudo docker compose ps`, Protokolle über
+`sudo docker compose logs --tail=30 caddy` prüfen. Nur den Proxy mit
+`sudo docker compose stop caddy` anhalten.
+
+Bei Problemen zuerst DNS und TCP-Port 80 prüfen. Für einen Vergleich
+ohne Client-DNS vom VPN-Client aus
+`curl --resolve groupf.informatik.hs-fulda.de:80:10.33.18.206 http://groupf.informatik.hs-fulda.de/api/server/ping`
+aufrufen. Bei 404 den Hostnamen prüfen, bei 502 den Dienstnamen, das
+gemeinsame Netz und die lokale API auf 2283 prüfen. Für den Rückfall
+Caddy stoppen. Wenn das Logging aus Phase 05 aktiv ist, auch
+`compose.override.yaml` sichern und aus dem Compose-Verzeichnis nehmen.
+Die gesicherte Compose-Datei vor der Wiederherstellung prüfen, zurückspielen,
+mit `sudo docker compose config --quiet` validieren und
+`sudo docker compose up -d --no-deps immich-server` ausführen.
+Danach den lokalen API-Ping und die Erreichbarkeit per SSH prüfen.
+
+Der API-Aufruf über VPN auf Port 80 lieferte am 28.12.2026 HTTP 200.
+Offen bleiben die Prüfung der
+weitergeleiteten Header am Backend, der Zugriff mit Testkonto samt
+Bildanzeige, Upload und Download sowie Neustart und Ressourcenmessung
+in der Zielkonfiguration. Ergebnisse mit Datum und Review ergänzen.

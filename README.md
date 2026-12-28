@@ -10,7 +10,7 @@ Unser Ziel ist es, Immich auf der bereitgestellten Hochschul-VM zu installieren 
 Wir dokumentieren unsere Konfigurationen, technischen Entscheidungen und Testergebnisse während der Umsetzung, sodass wir den Dienst später nachvollziehbar warten und wiederherstellen können.
 
 **Projektteam:** Harris und Hassan  
-**Aktueller Stand:** Phase 02 – Immich und PostgreSQL (in Bearbeitung)
+**Aktueller Stand:** Phase 02 in `main` integriert. Caddy läuft auf der VM. Die Abnahme von Phase 03 steht noch aus.
 
 ## 1. Projektziele
 
@@ -18,7 +18,7 @@ Mit unserem Projekt wollen wir folgende Anforderungen umsetzen:
 
 - **Immich:** Wir betreiben eine eigene Foto- und Videoverwaltung.
 - **Datenbank:** Wir verwenden PostgreSQL als separaten Datenbankdienst.
-- **Netzwerk:** Wir machen Immich über eine Domain und einen HTTPS-Reverse-Proxy erreichbar.
+- **Netzwerk:** Caddy leitet interne Anfragen an Immich weiter.
 - **Authentifizierung:** Wir binden einen externen Authentication Provider an.
 - **Sicherheit:** Wir sichern unsere VM und den Dienst unter anderem mit Fail2Ban ab.
 - **Monitoring:** Wir überwachen die Erreichbarkeit und Ressourcen unserer Dienste.
@@ -38,7 +38,7 @@ Für unsere Umsetzung planen wir folgende Technologien:
 | Anwendung | Immich v3.4.3 | In Betrieb, healthy |
 | Datenbank | PostgreSQL mit VectorChord | In Betrieb, healthy |
 | Cache | Valkey 9 | In Betrieb, healthy |
-| Reverse Proxy | Caddy | Geplant |
+| Reverse Proxy | Caddy 2.11.9 | Aktiv auf Port 80, VPN-Aufruf geprüft |
 | Authentication Provider | Authelia (OIDC) | Geplant |
 | Hardening | Fail2Ban und Firewall | Offen |
 | Monitoring | Prometheus und Host-Metriken | Geplant |
@@ -54,8 +54,8 @@ Wir teilen unsere Umsetzung in sieben Phasen auf. Jede Phase bearbeiten wir übe
 | Phase | Schwerpunkt | Status |
 | --- | --- | --- |
 | 01 | Repository und Zusammenarbeit | Abgeschlossen |
-| 02 | Immich und PostgreSQL | In Bearbeitung |
-| 03 | Domain, Reverse Proxy und HTTPS | Geplant |
+| 02 | Immich und PostgreSQL | In `main` integriert (PR #4) |
+| 03 | Interne Domain und Caddy (HTTP) | In Bearbeitung |
 | 04 | Authentifizierung und Hardening | Geplant |
 | 05 | Monitoring und Observability | Geplant |
 | 06 | Backup und Wiederherstellung | Geplant |
@@ -75,12 +75,12 @@ Wir teilen unsere Umsetzung in sieben Phasen auf. Jede Phase bearbeiten wir übe
 - Wir richten die persistente Speicherung unserer Daten ein.
 - **Abschluss:** Wir können Fotos hochladen, anzeigen und herunterladen. Unsere Daten bleiben nach einem Neustart erhalten.
 
-### Phase 03 – Domain, Reverse Proxy und HTTPS
+### Phase 03 – Interne Domain und Caddy (HTTP)
 
-- Wir richten unsere Domain und die DNS-Auflösung ein.
-- Wir konfigurieren Caddy als Reverse Proxy.
-- Wir sichern den Zugriff mit HTTPS ab und prüfen das TLS-Zertifikat.
-- **Abschluss:** Wir erreichen Immich über unsere Domain mit einer gültigen HTTPS-Verbindung.
+- Am 28.12.2026 antwortete der API-Ping über die interne Domain aus dem VPN mit HTTP 200 und `pong`.
+- Die Tests mit einem eigenen Konto über Caddy stehen noch aus.
+- Gemäß der Rückmeldung vom 21.12.2026 (siehe [Issue #5](https://github.com/HarrisTane/Netz-SystemManagement-Immich/issues/5)) verwenden wir im NetLab HTTP ohne öffentliche Freigabe und ohne TLS.
+- **Abschluss:** Über `http://groupf.informatik.hs-fulda.de` funktionieren Aufruf, Upload und Download im internen Netz.
 
 ### Phase 04 – Authentifizierung und Hardening
 
